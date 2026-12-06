@@ -1,6 +1,6 @@
 from django import template
 
-from babybuddy.activity_features import Feature, feature_permission_available
+from babybuddy.activity_features import Feature, feature_enabled
 from babybuddy.features import can_show_feature
 
 register = template.Library()
@@ -13,7 +13,7 @@ def feature_access(context):
     return {
         feature.value: {
             action: can_show_feature(request.user, feature, action)
-            and feature_permission_available(request, f"core.{action}_{feature}")
+            and feature_enabled(request, feature)
             for action in ("view", "add")
         }
         for feature in Feature

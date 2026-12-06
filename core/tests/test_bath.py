@@ -92,6 +92,11 @@ class BathTests(APITestCase):
         self.assertContains(results, bath.notes)
         self.assertNotContains(results, reverse("core:bath-add"))
         self.assertNotContains(results, reverse("core:bath-update", args=[bath.pk]))
+        dashboard = self.client.get(
+            reverse("dashboard:dashboard-child", args=[self.child.slug])
+        )
+        self.assertNotContains(dashboard, "Last Bath")
+        self.assertNotContains(dashboard, reverse("core:bath-list"))
 
     def test_time_defaults_to_now_and_future_time_is_rejected(self):
         before = timezone.now()
