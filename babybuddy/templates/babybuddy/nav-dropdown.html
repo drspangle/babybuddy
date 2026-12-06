@@ -51,7 +51,7 @@
                             {% if activity.bath.add %}
                                 <a class="dropdown-item p-2"
                                    href="{% url 'core:bath-add' %}{% if request.resolver_match.url_name == 'dashboard-child' %}?child={{ object.slug|urlencode }}{% endif %}">
-                                    <span aria-hidden="true">🛁</span> {% trans "Bath" %}
+                                    <i class="icon-bath" aria-hidden="true"></i> {% trans "Bath" %}
                                 </a>
                             {% endif %}
                             {% if activity.diaperchange.add %}
@@ -284,7 +284,7 @@
                             {% endif %}
                             {% if activity.bath.view %}
                                 <a class="dropdown-item{% if request.path == '/baths/' %} active{% endif %}"
-                                   href="{% url 'core:bath-list' %}"><span aria-hidden="true">🛁</span>
+                                   href="{% url 'core:bath-list' %}"><i class="icon-bath" aria-hidden="true"></i>
                                     {% trans "Baths" %}
                                 </a>
                             {% endif %}
