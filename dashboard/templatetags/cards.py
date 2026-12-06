@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 
 import collections
 
+from babybuddy.activity_features import feature_enabled
 from babybuddy.features import can_show_feature
 from core import models
 from core.templatetags.misc import feeding_time_diff_base
@@ -36,7 +37,10 @@ def _can_change(context, model_name):
     rather than reading `perms`: a card is rendered through an inclusion tag,
     which does not carry the page's `perms` into the card's own template.
     """
-    return context["request"].user.has_perm(f"core.change_{model_name}")
+    request = context["request"]
+    return request.user.has_perm(f"core.change_{model_name}") and feature_enabled(
+        request, model_name
+    )
 
 
 def _filter_data_age(context, keyword="end"):
@@ -910,6 +914,7 @@ def card_tummytime_day(context, child, date=None):
 @register.inclusion_tag("cards/bath_last.html", takes_context=True)
 def card_bath_last(context, child):
     """Information about the child's most recent bath."""
+    request = context["request"]
     bath = (
         models.Bath.objects.filter(child=child)
         .filter(**_filter_data_age(context, "time"))
@@ -919,7 +924,8 @@ def card_bath_last(context, child):
         "type": "bath",
         "bath": bath,
         "child": child,
-        "can_add": context["request"].user.has_perm("core.add_bath"),
+        "can_add": request.user.has_perm("core.add_bath")
+        and feature_enabled(request, "bath"),
         "can_edit": _can_change(context, "bath"),
         "empty": bath is None,
         "hide_empty": _hide_empty(context),

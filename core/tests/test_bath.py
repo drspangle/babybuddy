@@ -7,6 +7,8 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from babybuddy.activity_features import Feature
+from babybuddy.models import SiteFeatures
 from core.models import Bath, Child, Tag
 
 
@@ -71,6 +73,25 @@ class BathTests(APITestCase):
         self.assertEqual(put.data["tags"], [])
         self.assertEqual(self.client.delete(detail).status_code, 204)
         self.assertEqual(self.client.get(detail).status_code, 404)
+
+    def test_site_controls_freeze_existing_baths_and_block_new_baths(self):
+        bath = Bath.objects.create(child=self.child, notes="Original bath")
+        SiteFeatures.objects.create(disabled_features=[Feature.BATH])
+        detail = reverse("api:bath-detail", args=[bath.pk])
+        payload = {"child": self.child.pk, "notes": "New bath"}
+        for response in (
+            self.client.post(self.endpoint, payload),
+            self.client.put(detail, payload),
+            self.client.patch(detail, {"notes": "Changed"}),
+            self.client.delete(detail),
+        ):
+            self.assertEqual(response.status_code, 403)
+            self.assertEqual(response.data["detail"].code, "feature_disabled")
+        self.assertEqual(self.client.get(detail).data["notes"], bath.notes)
+        results = self.client.get(reverse("core:bath-list"))
+        self.assertContains(results, bath.notes)
+        self.assertNotContains(results, reverse("core:bath-add"))
+        self.assertNotContains(results, reverse("core:bath-update", args=[bath.pk]))
 
     def test_time_defaults_to_now_and_future_time_is_rejected(self):
         before = timezone.now()

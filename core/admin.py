@@ -5,7 +5,32 @@ from django.conf import settings
 from import_export import fields, resources
 from import_export.admin import ImportExportMixin, ExportActionMixin
 
+from babybuddy.activity_features import feature_enabled
 from core import models
+
+
+class ActivityAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and feature_enabled(
+            request, self.opts.model_name
+        )
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and feature_enabled(
+            request, self.opts.model_name
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and feature_enabled(
+            request, self.opts.model_name
+        )
+
+
+class ActivityImportExportAdmin(ImportExportMixin, ExportActionMixin, ActivityAdmin):
+    def has_import_permission(self, request):
+        return super().has_import_permission(request) and feature_enabled(
+            request, self.opts.model_name
+        )
 
 
 class ImportExportResourceBase(resources.ModelResource):
@@ -34,7 +59,7 @@ class BathImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Bath)
-class BathAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class BathAdmin(ActivityImportExportAdmin):
     list_display = ("child", "time")
     list_filter = ("child", "tags")
     search_fields = ("child__first_name", "child__last_name", "notes")
@@ -47,7 +72,7 @@ class BMIImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.BMI)
-class BMIAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class BMIAdmin(ActivityImportExportAdmin):
     list_display = (
         "child",
         "bmi",
@@ -85,7 +110,7 @@ class PumpingImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Pumping)
-class PumpingAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class PumpingAdmin(ActivityImportExportAdmin):
     list_display = (
         "start",
         "end",
@@ -108,7 +133,7 @@ class DiaperChangeImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.DiaperChange)
-class DiaperChangeAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class DiaperChangeAdmin(ActivityImportExportAdmin):
     list_display = ("child", "time", "wet", "solid", "color")
     list_filter = ("child", "wet", "solid", "color", "tags")
     search_fields = (
@@ -124,7 +149,7 @@ class FeedingImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Feeding)
-class FeedingAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class FeedingAdmin(ActivityImportExportAdmin):
     list_display = (
         "start",
         "end",
@@ -155,7 +180,7 @@ class HeadCircumferenceImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.HeadCircumference)
-class HeadCircumferenceAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class HeadCircumferenceAdmin(ActivityImportExportAdmin):
     list_display = (
         "child",
         "head_circumference",
@@ -176,7 +201,7 @@ class HeightImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Height)
-class HeightAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class HeightAdmin(ActivityImportExportAdmin):
     list_display = (
         "child",
         "height",
@@ -197,7 +222,7 @@ class MedicationImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Medication)
-class MedicationAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class MedicationAdmin(ActivityImportExportAdmin):
     list_display = (
         "time",
         "child",
@@ -221,7 +246,7 @@ class NoteImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Note)
-class NoteAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class NoteAdmin(ActivityImportExportAdmin):
     list_display = (
         "time",
         "child",
@@ -238,7 +263,7 @@ class SleepImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Sleep)
-class SleepAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class SleepAdmin(ActivityImportExportAdmin):
     list_display = ("start", "end", "duration", "child", "nap")
     list_filter = ("child", "tags")
     search_fields = (
@@ -254,7 +279,7 @@ class TemperatureImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Temperature)
-class TemperatureAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class TemperatureAdmin(ActivityImportExportAdmin):
     list_display = (
         "child",
         "temperature",
@@ -270,7 +295,7 @@ class TemperatureAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
 
 
 @admin.register(models.Timer)
-class TimerAdmin(admin.ModelAdmin):
+class TimerAdmin(ActivityAdmin):
     list_display = ("name", "child", "start", "duration", "user")
     list_filter = ("child", "user")
     search_fields = ("child__first_name", "child__last_name", "name", "user")
@@ -282,7 +307,7 @@ class TummyTimeImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.TummyTime)
-class TummyTimeAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class TummyTimeAdmin(ActivityImportExportAdmin):
     list_display = (
         "start",
         "end",
@@ -305,7 +330,7 @@ class WeightImportExportResource(ImportExportResourceBase):
 
 
 @admin.register(models.Weight)
-class WeightAdmin(ImportExportMixin, ExportActionMixin, admin.ModelAdmin):
+class WeightAdmin(ActivityImportExportAdmin):
     list_display = (
         "child",
         "weight",

@@ -16,6 +16,18 @@ from rest_framework.authtoken.models import Token
 from babybuddy.features import validate_hidden_features
 
 
+class SiteFeatures(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    disabled_features = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(id=1), name="site_features_singleton"
+            )
+        ]
+
+
 class Settings(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     dashboard_refresh_rate = models.DurationField(

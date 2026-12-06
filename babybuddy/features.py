@@ -1,25 +1,8 @@
 from django.core.exceptions import ValidationError
-from django.db.models import TextChoices
 from django.utils.translation import gettext_lazy as _
 
 
-class Feature(TextChoices):
-    """Stable identifiers for activity and measurement types."""
-
-    BATH = "bath", _("Baths")
-    BMI = "bmi", _("BMI")
-    DIAPER_CHANGE = "diaperchange", _("Diaper Changes")
-    FEEDING = "feeding", _("Feeding")
-    HEAD_CIRCUMFERENCE = "headcircumference", _("Head Circumference")
-    HEIGHT = "height", _("Height")
-    MEDICATION = "medication", _("Medication")
-    NOTE = "note", _("Notes")
-    PUMPING = "pumping", _("Pumping")
-    SLEEP = "sleep", _("Sleep")
-    TEMPERATURE = "temperature", _("Temperature")
-    TIMER = "timer", _("Timers")
-    TUMMY_TIME = "tummytime", _("Tummy Time")
-    WEIGHT = "weight", _("Weight")
+from babybuddy.activity_features import Feature
 
 
 def validate_hidden_features(value):
