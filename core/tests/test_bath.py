@@ -183,3 +183,18 @@ class BathTests(APITestCase):
             self.client.patch(detail, {"notes": "Caregiver"}).status_code, 200
         )
         self.assertEqual(self.client.delete(detail).status_code, 403)
+
+    def test_users_can_hide_bath_tracking_in_the_development_build(self):
+        Bath.objects.create(child=self.child, notes="A bath to hide")
+        self.user.settings.hidden_features = ["bath"]
+        self.user.settings.save(update_fields=["hidden_features"])
+
+        dashboard = reverse("dashboard:dashboard-child", args=[self.child.slug])
+        response = self.client.get(dashboard)
+        self.assertNotContains(response, "Last Bath")
+        self.assertNotContains(response, reverse("core:bath-add"))
+        self.assertNotContains(
+            self.client.get(reverse("core:child", args=[self.child.slug])),
+            "A bath to hide",
+        )
+        self.assertEqual(self.client.get(self.endpoint).data["count"], 1)
